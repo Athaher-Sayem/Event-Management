@@ -1,0 +1,8 @@
+{% autoescape off %}Hello {{ user.first_name|default:user.username }},
+
+Your account is almost ready. Open this link to activate it:
+
+{{ url }}
+
+If you did not create this account, ignore this email.
+{% endautoescape %}

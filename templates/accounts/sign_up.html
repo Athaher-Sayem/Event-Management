@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-md">
+  <h1 class="mb-6 text-3xl font-bold">Create an account</h1>
+  <form method="post" class="panel space-y-5">{% csrf_token %}{% include "includes/fields.html" with hide_help=True %}<button class="btn btn-brand w-full">Create account</button></form>
+  <p class="mt-5">Already have an account? <a class="link" href="{% url 'login' %}">Log in</a></p>
+</div>
+{% endblock %}

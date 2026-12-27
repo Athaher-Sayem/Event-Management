@@ -1,14 +1,9 @@
-/** @type {import('tailwindcss').Config} */
+/** @type {import("tailwindcss").Config} */
 module.exports = {
-  content: [
-    "./templates/**/*.html",
-    "./**/templates/**/*.html",
-     "./events/templates/**/*.html",
-    
-  ],
+  content: ["./templates/**/*.html"],
   theme: {
-    extend: {},
+    extend: {
+      colors: { brand: { DEFAULT: "#A31D1D", dark: "#6D2323" }, cream: "#FEF9E1" },
+    },
   },
-  plugins: [],
-}
-
+};

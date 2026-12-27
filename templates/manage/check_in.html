@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Check in{% endblock %}
+{% block content %}
+<div class="panel mx-auto max-w-md text-center">
+  <p>{{ ticket.event }}</p>
+  <h1 class="my-3 break-words text-3xl font-bold">{{ ticket.user.get_full_name|default:ticket.user.username }}</h1>
+  {% if ticket.checked_in_at %}<p class="font-medium text-red-800">Already used at {{ ticket.checked_in_at|date:"H:i, j F" }}</p>
+  {% elif ticket.status == "waiting" %}<p class="font-medium text-red-800">On the waiting list, so this is not a valid ticket</p>
+  {% else %}<form method="post" class="mt-6">{% csrf_token %}<button class="btn btn-brand w-full">Check in</button></form>{% endif %}
+  <a class="link mt-6 inline-block" href="{% url 'attendees' ticket.event_id %}">Guest list</a>
+</div>
+{% endblock %}

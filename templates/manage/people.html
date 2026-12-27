@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}People{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold">People</h1>
+<form class="my-6 flex gap-3"><input class="control max-w-sm" type="search" name="q" value="{{ search }}" placeholder="Username or email" aria-label="Search people" /><button class="btn">Search</button></form>
+<ul class="panel divide-y divide-gray-200 py-0">
+  {% for person in page %}
+  <li class="flex flex-wrap items-center justify-between gap-3 py-4">
+    <div class="min-w-0"><p class="font-medium">{{ person.username }}{% if not person.is_active %} (not activated){% endif %}</p><p class="break-all text-gray-700">{{ person.email }}</p></div>
+    {% if person == user or person.is_superuser %}<span>{% if person == user %}You{% else %}Site owner{% endif %}</span>
+    {% else %}{% with current=person.groups.all.0.name %}
+    <div class="flex flex-wrap items-center gap-2">
+      <form method="post" action="{% url 'change_role' person.pk %}" class="flex gap-2">{% csrf_token %}
+        <select class="control w-auto" name="role" aria-label="Role of {{ person.username }}">{% for role in roles %}<option {% if role == current %}selected{% endif %}>{{ role }}</option>{% endfor %}</select>
+        <button class="btn">Save</button></form>
+      <a class="btn" href="{% url 'delete_person' person.pk %}" aria-label="Delete {{ person.username }}">Delete</a>
+    </div>{% endwith %}{% endif %}
+  </li>
+  {% empty %}<li class="py-10 text-center">Nobody matches this search.</li>{% endfor %}
+</ul>
+{% include "includes/pages.html" %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{% if event %}Edit event{% else %}Create event{% endif %}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-xl">
+  <h1 class="mb-6 text-3xl font-bold">{% if event %}Edit event{% else %}Create event{% endif %}</h1>
+  <form method="post" enctype="multipart/form-data" class="panel space-y-5">{% csrf_token %}
+    {% include "includes/fields.html" %}
+    <button class="btn btn-brand w-full">{% if event %}Save changes{% else %}Publish event{% endif %}</button>
+  </form>
+  {% if event %}<p class="mt-6 text-center"><a class="link" href="{% url 'delete_event' event.pk %}">Delete this event</a></p>{% endif %}
+</div>
+{% endblock %}

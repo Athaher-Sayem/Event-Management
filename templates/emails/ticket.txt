@@ -1,0 +1,10 @@
+{% autoescape off %}Hello {{ user.first_name|default:user.username }},
+
+You are going to {{ event }}.
+
+When: {{ event.date_time|date:"l, j F Y, H:i" }}
+Where: {{ event.location }}
+
+Your ticket:
+{{ url }}
+{% endautoescape %}

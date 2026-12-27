@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Ticket for {{ ticket.event }}{% endblock %}
+{% block content %}
+<div class="panel mx-auto max-w-md text-center">
+  <h1 class="break-words text-2xl font-bold"><a class="hover:underline" href="{{ ticket.event.get_absolute_url }}">{{ ticket.event }}</a></h1>
+  <p class="mt-2">{{ ticket.event.date_time|date:"l, j F Y, H:i" }}</p>
+  <p>{{ ticket.event.location }}</p>
+  {% if qr %}
+    <div class="my-6 flex justify-center [&_svg]:h-auto [&_svg]:max-w-full" role="img" aria-label="QR code of your ticket">{{ qr|safe }}</div>
+    <p class="font-medium">{{ user.get_full_name|default:user.username }}</p>
+    <p class="mt-1 text-gray-700">{% if ticket.checked_in_at %}Used on {{ ticket.checked_in_at|date:"j F, H:i" }}{% else %}Show this code at the door.{% endif %}</p>
+  {% else %}
+    <p class="my-8 font-medium">You are on the waiting list. If a place opens up, it becomes yours automatically and we email you.</p>
+  {% endif %}
+  {% if not ticket.event.is_past and not ticket.checked_in_at %}
+  <form method="post" action="{% url 'leave_event' ticket.code %}" class="mt-6 border-t pt-5" onsubmit="return confirm('Are you sure? Your place may go to someone else.')">{% csrf_token %}
+    <button class="btn w-full">{% if qr %}Give my place back{% else %}Leave the waiting list{% endif %}</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

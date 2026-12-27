@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Delete event{% endblock %}
+{% block content %}
+<form method="post" class="panel mx-auto max-w-md space-y-5">{% csrf_token %}
+  <h1 class="text-2xl font-bold">Delete {{ event }}?</h1>
+  <p>All its tickets are deleted too. This cannot be undone, and guests are not told.</p>
+  <div class="flex gap-3"><button class="btn btn-brand">Delete event</button><a class="btn" href="{{ event.get_absolute_url }}">Keep it</a></div>
+</form>
+{% endblock %}
