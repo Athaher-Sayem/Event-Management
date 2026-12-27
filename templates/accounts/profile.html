@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Your profile{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-md">
+  <h1 class="mb-2 text-3xl font-bold">Your profile</h1>
+  <p class="mb-6 break-words">{{ user.username }}, {{ user.email }}</p>
+  <form method="post" class="panel space-y-5">{% csrf_token %}
+    {% include "includes/fields.html" %}<button class="btn btn-brand w-full">Save</button></form>
+  <p class="mt-5"><a class="link" href="{% url 'password_change' %}">Change password</a></p>
+</div>
+{% endblock %}
