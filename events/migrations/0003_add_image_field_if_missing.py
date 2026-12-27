@@ -14,17 +14,10 @@ def add_image_field_if_missing(apps, schema_editor):
     db_table = Event._meta.db_table
     
     with schema_editor.connection.cursor() as cursor:
-        # Check if column exists
-        cursor.execute("""
-            SELECT EXISTS (
-                SELECT 1 FROM information_schema.columns 
-                WHERE table_schema = 'public' 
-                AND table_name = %s 
-                AND column_name = 'image'
-            );
-        """, [db_table])
-        column_exists = cursor.fetchone()[0]
-        
+        # Introspection works on every database backend, not only PostgreSQL
+        columns = schema_editor.connection.introspection.get_table_description(cursor, db_table)
+        column_exists = any(column.name == 'image' for column in columns)
+
         if not column_exists:
             # Use Django's schema editor to add the field properly
             field = models.ImageField(default='default_img.jpg', upload_to='event_images/')
