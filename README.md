@@ -14,6 +14,22 @@ A Django site for running events. Guests get a ticket with a QR code, and organi
 
 ![A ticket with its QR code](docs/ticket.webp)
 
+## How it fits together
+
+```mermaid
+flowchart TD
+    G[Guest] --> J{Places left?}
+    J -->|yes| T[Ticket with QR code]
+    J -->|no| W[Waiting list]
+    T -->|cancelled| F[Freed place]
+    F --> W
+    W -->|longest waiting first| T
+    T --> M[Email]
+    T --> R[Reminder the day before]
+    T --> C[Organizer scans it at the door]
+    C --> D[Checked in, once]
+```
+
 ## Run it
 
 Needs Python 3.12.
