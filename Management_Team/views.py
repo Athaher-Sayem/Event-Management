@@ -1,82 +1,46 @@
-from django.shortcuts import render, redirect, get_object_or_404
-from .forms import SignUpForm, LoginForm
-from django.contrib.auth import login, logout
+from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth.models import Group
-from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group, User
 from django.contrib.auth.tokens import default_token_generator
-from django.utils.encoding import force_str
+from django.db import transaction
+from django.shortcuts import redirect, render
 from django.utils.http import urlsafe_base64_decode
 
-User = get_user_model()
+from events import emails
+from events.roles import PARTICIPANT
+from Management_Team.forms import SignUpForm
 
 
-def SignUpView(request):
-    if request.method == 'POST':
-        form = SignUpForm(request.POST)
-        if form.is_valid():
-            user = form.save(commit=False)
-            user.is_active = False
-            user.save()
-            
-            try:
-                participant_group = Group.objects.get(name='Participant')
-                user.groups.add(participant_group)
-            except Group.DoesNotExist:
-                
-                participant_group = Group.objects.create(name='Participant')
-                user.groups.add(participant_group)
-            
-            messages.success(request, 'Registration successful! Please check your email to activate your account.')
-            return redirect('login')
-    else:
-        form = SignUpForm()
-
-    return render(request, 'Dashboard/sign_up.html', {'form': form})
-
-
-def LogInView(request):
-    if request.method == 'POST':
-        form = LoginForm(data=request.POST)
-        if form.is_valid():
-            user = form.get_user()
-            if not user.is_active:
-                messages.error(request, 'Your account is not activated. Please check your email for the activation link.')
-                return redirect('login')
-            
-            login(request, user)
-            messages.success(request, f'Welcome back, {user.get_full_name() or user.username}!')
-            
-            if user.groups.filter(name='Admin').exists():
-                return redirect('admin_dashboard')
-            elif user.groups.filter(name='Organizer').exists():
-                return redirect('organizer_dashboard')
-            else:
-                return redirect('participant_dashboard')
-    else:
-        form = LoginForm()
-
-    return render(request, 'Dashboard/login.html', {'form': form})
-
-
-def LogOutView(request):
-    logout(request)
-    messages.success(request, 'You have been logged out successfully.')
-    return redirect('home')
+def sign_up(request):
+    form = SignUpForm(request.POST or None)
+    if form.is_valid():
+        with transaction.atomic():
+            form.instance.is_active = not settings.ACTIVATE_BY_EMAIL
+            user = form.save()
+            user.groups.add(Group.objects.get_or_create(name=PARTICIPANT)[0])
+        if user.is_active:
+            messages.success(request, "Your account is ready. Log in to continue.")
+        elif emails.activate_account(user):
+            messages.success(request, "Check your email for a link to activate your account.")
+        else:
+            user.delete()
+            messages.error(request, "We could not send the activation email. Please try later.")
+            return redirect("sign-up")
+        return redirect("login")
+    return render(request, "accounts/sign_up.html", {"form": form})
 
 
 def activate_account(request, uidb64, token):
     try:
-        uid = force_str(urlsafe_base64_decode(uidb64))
-        user = get_object_or_404(User, pk=uid)
-    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        user = User.objects.get(pk=urlsafe_base64_decode(uidb64).decode())
+    except (ValueError, OverflowError, User.DoesNotExist):
         user = None
-    
-    if user is not None and default_token_generator.check_token(user, token):
-        user.is_active = True
-        user.save()
-        messages.success(request, 'Your account has been activated successfully! You can now login.')
-        return redirect('login')
-    else:
-        messages.error(request, 'Invalid activation link. Please contact support.')
-        return redirect('home')
+    if user is None or not default_token_generator.check_token(user, token):
+        messages.error(request, "This activation link is invalid or was already used.")
+        return redirect("home")
+    # Changing last_login makes the link stop working.
+    user.is_active = True
+    user.last_login = user.date_joined
+    user.save(update_fields=["is_active", "last_login"])
+    messages.success(request, "Your account is active. Log in to continue.")
+    return redirect("login")

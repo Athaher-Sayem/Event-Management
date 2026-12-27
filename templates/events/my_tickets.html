@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}My tickets{% endblock %}
+{% block content %}
+<h1 class="mb-6 text-3xl font-bold">My tickets</h1>
+{% if not upcoming and not past %}<div class="panel py-12 text-center"><p>You have no tickets yet.</p><a class="btn btn-brand mt-4" href="{% url 'home' %}">Find an event</a></div>{% endif %}
+{% if upcoming %}<h2 class="mb-3 text-xl font-bold">Upcoming</h2>{% include "includes/ticket_rows.html" with rows=upcoming %}{% endif %}
+{% if past %}<h2 class="mb-3 mt-8 text-xl font-bold">Past</h2>{% include "includes/ticket_rows.html" with rows=past %}{% endif %}
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Manage events{% endblock %}
+{% block content %}
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3"><h1 class="text-3xl font-bold">{% if is_admin %}All events{% else %}Your events{% endif %}</h1>
+  <a class="btn btn-brand" href="{% url 'create_event' %}">Create event</a></div>
+{% if page.object_list %}
+<div class="panel overflow-x-auto p-0">
+  <table class="w-full text-left">
+    <thead><tr class="border-b"><th class="px-4 py-3">Event</th><th class="px-4">Date</th><th class="px-4 text-right">Going</th><th class="px-4 text-right">Waiting</th><th class="px-4 text-right">Checked in</th></tr></thead>
+    <tbody>
+      {% for event in page %}
+      <tr class="border-b last:border-0"><td class="px-4 py-3"><a class="font-medium hover:underline" href="{% url 'attendees' event.pk %}">{{ event }}</a></td><td class="whitespace-nowrap px-4">{{ event.date_time|date:"j M Y" }}</td><td class="px-4 text-right">{{ event.going }}{% if event.capacity %} / {{ event.capacity }}{% endif %}</td><td class="px-4 text-right">{{ event.waiting }}</td><td class="px-4 text-right">{{ event.checked_in }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "includes/pages.html" %}
+{% else %}<div class="panel py-12 text-center">You have not created any events yet.</div>{% endif %}
+{% endblock %}

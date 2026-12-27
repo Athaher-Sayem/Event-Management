@@ -1,0 +1,7 @@
+{% if page.has_other_pages %}
+<nav class="mt-8 flex items-center justify-center gap-4" aria-label="Pages">
+  {% if page.has_previous %}<a class="btn" href="?{% if page.query %}{{ page.query }}&{% endif %}page={{ page.previous_page_number }}">Previous</a>{% endif %}
+  <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn" href="?{% if page.query %}{{ page.query }}&{% endif %}page={{ page.next_page_number }}">Next</a>{% endif %}
+</nav>
+{% endif %}

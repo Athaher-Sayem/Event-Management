@@ -1,0 +1,12 @@
+{% autoescape off %}Hello {{ user.first_name|default:user.username }},
+
+A place has opened up, so you are now going to {{ event }}.
+
+When: {{ event.date_time|date:"l, j F Y, H:i" }}
+Where: {{ event.location }}
+
+Your ticket:
+{{ url }}
+
+If you can no longer come, please give your place back on the ticket page.
+{% endautoescape %}

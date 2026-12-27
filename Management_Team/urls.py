@@ -1,9 +1,15 @@
+from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
-from .views import SignUpView, LogInView, LogOutView, activate_account
+
+from Management_Team import views
 
 urlpatterns = [
-    path('sign-up/', SignUpView, name='sign-up'),
-    path('login/', LogInView, name='login'),
-    path('logout/', LogOutView, name='logout'),
-    path('activate/<str:uidb64>/<str:token>/', activate_account, name='activate_account'),
+    path("sign-up/", views.sign_up, name="sign-up"),
+    path(
+        "login/",
+        LoginView.as_view(template_name="accounts/login.html", redirect_authenticated_user=True),
+        name="login",
+    ),
+    path("logout/", LogoutView.as_view(), name="logout"),
+    path("activate/<str:uidb64>/<str:token>/", views.activate_account, name="activate_account"),
 ]

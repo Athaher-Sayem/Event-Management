@@ -1,0 +1,9 @@
+<ul class="panel divide-y divide-gray-200 py-0">
+  {% for ticket in rows %}
+  <li class="flex flex-wrap items-center justify-between gap-3 py-4">
+    <div><a class="font-bold hover:underline" href="{% url 'ticket' ticket.code %}">{{ ticket.event }}</a>
+      <p class="text-gray-700">{{ ticket.event.date_time|date:"D j F Y, H:i" }}, {{ ticket.event.location }}</p></div>
+    <span>{{ ticket.get_status_display }}</span>
+  </li>
+  {% endfor %}
+</ul>

@@ -1,33 +1,22 @@
 from django.urls import path
-from events.views import *
-from django.views.generic import RedirectView
-from debug_toolbar.toolbar import debug_toolbar_urls
+
+from events import views
 
 urlpatterns = [
-    path('', Home_view, name='home'),
-    # path('Home/', Home_view, name='home'),
-    path('Today_Events/', Today_view, name='today_events'),
-    path('Upcomming_Events/', Upcomming_view, name='upcoming_events'),
-    path('Past_Events/', Past_view, name='past_events'),
-    path('About_Us/', About_view, name='about_us'),
-    path('Create_Event/', Create_Event, name='Create_Event'),
-    path('Participant_Reg/', Participant_Reg, name='Participant_Reg'),
-    path('Participant/', Participant_List, name='Participant'),
-    path('delete/<int:event_id>/', delete_event, name='delete_event'),
-    path('Participant_Event/<int:event_id>/', event_participant_view, name='event_participant_view'),
-    path('Update_View/<int:event_id>/', Update_view, name='update_view'),
-    path('search/', Search_event_view, name='Search_event_view'),
-    # RSVP 
-    path('rsvp/<int:event_id>/', rsvp_event, name='rsvp_event'),
-    path('cancel-rsvp/<int:event_id>/', cancel_rsvp, name='cancel_rsvp'),
-    # Dashboard 
-    path('dashboard/admin/', admin_dashboard, name='admin_dashboard'),
-    path('dashboard/organizer/', organizer_dashboard, name='organizer_dashboard'),
-    path('dashboard/participant/', participant_dashboard, name='participant_dashboard'),
-    # Admin management 
-    path('admin/delete-participant/<int:user_id>/', delete_participant, name='delete_participant'),
-    path('admin/manage-groups/', manage_groups, name='manage_groups'),
-    path('admin/change-role/<int:user_id>/', change_user_role, name='change_user_role'),
-    
-
-]+ debug_toolbar_urls()
+    path("", views.event_list, name="home"),
+    path("about/", views.about, name="about_us"),
+    path("events/<int:event_id>/", views.event_detail, name="event_detail"),
+    path("events/<int:event_id>/join/", views.join_event, name="join_event"),
+    path("tickets/", views.my_tickets, name="my_tickets"),
+    path("tickets/<uuid:code>/", views.ticket_detail, name="ticket"),
+    path("tickets/<uuid:code>/leave/", views.leave_event, name="leave_event"),
+    path("check-in/<uuid:code>/", views.check_in, name="check_in"),
+    path("manage/", views.manage_events, name="manage_events"),
+    path("manage/events/new/", views.create_event, name="create_event"),
+    path("manage/events/<int:event_id>/edit/", views.edit_event, name="edit_event"),
+    path("manage/events/<int:event_id>/delete/", views.delete_event, name="delete_event"),
+    path("manage/events/<int:event_id>/attendees/", views.attendees, name="attendees"),
+    path("manage/people/", views.people, name="people"),
+    path("manage/people/<int:user_id>/role/", views.change_role, name="change_role"),
+    path("manage/people/<int:user_id>/delete/", views.delete_person, name="delete_person"),
+]

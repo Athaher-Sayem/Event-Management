@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Events{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold">Find an event</h1>
+<div class="mt-5 flex gap-2" role="group" aria-label="Period">
+  <a class="btn {% if when == 'upcoming' %}btn-brand{% endif %}" {% if when == 'upcoming' %}aria-current="page"{% endif %} href="?when=upcoming">Upcoming</a>
+  <a class="btn {% if when == 'today' %}btn-brand{% endif %}" {% if when == 'today' %}aria-current="page"{% endif %} href="?when=today">Today</a>
+  <a class="btn {% if when == 'past' %}btn-brand{% endif %}" {% if when == 'past' %}aria-current="page"{% endif %} href="?when=past">Past</a>
+</div>
+<form class="my-6 grid gap-3 sm:grid-cols-[1fr_14rem_auto]">
+  <input type="hidden" name="when" value="{{ when }}" />
+  <input class="control" type="search" name="q" value="{{ search }}" placeholder="Event name or place" aria-label="Search events" />
+  <select class="control" name="category" aria-label="Category">
+    <option value="">All categories</option>
+    {% for item in categories %}<option value="{{ item.pk }}" {% if category == item.pk|stringformat:"s" %}selected{% endif %}>{{ item }}</option>{% endfor %}
+  </select>
+  <button class="btn">Search</button>
+</form>
+{% if page.object_list %}
+<ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+  {% for event in page %}
+  <li>
+    <a href="{{ event.get_absolute_url }}" class="group block h-full overflow-hidden rounded-xl border border-black/10 bg-white transition-shadow hover:shadow-lg">
+      {% if event.image %}<img src="{{ event.image.url }}" alt="" loading="lazy" class="h-40 w-full object-cover" />{% endif %}
+      <div class="flex gap-4 p-5">
+        <div class="w-14 shrink-0 text-center">
+          <span class="block text-sm font-medium text-brand">{{ event.date_time|date:"M" }}</span>
+          <span class="block text-3xl font-bold">{{ event.date_time|date:"j" }}</span>
+        </div>
+        <div class="min-w-0">
+          <h2 class="text-lg font-bold group-hover:underline">{{ event.event_name }}</h2>
+          <p class="text-gray-700">{{ event.date_time|date:"D H:i" }}, {{ event.location }}</p>
+          <p class="mt-2 text-sm text-gray-700">{{ event.category }}{% if not event.is_past and event.capacity and event.going >= event.capacity %} · <strong class="text-brand">Full</strong>{% endif %}</p>
+        </div>
+      </div>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% include "includes/pages.html" %}
+{% else %}
+<div class="panel py-12 text-center"><p>No events found.</p>{% if search or category %}<a class="btn mt-4" href="?when={{ when }}">Clear search</a>{% endif %}</div>
+{% endif %}
+{% endblock %}
