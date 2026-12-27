@@ -57,3 +57,7 @@ ruff check .
 ```
 
 The race test needs PostgreSQL and is skipped on SQLite. After changing a template, run `npm install` once and then `npm run build:tailwind`.
+
+## Licence
+
+[MIT](LICENSE).
